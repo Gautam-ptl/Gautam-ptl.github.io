@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GAUTAM PATEL | AI Architect | Computer Vision Engineer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@300;400;500&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    /* ─────────────────────────────────────────
+       TOKENS
+    ───────────────────────────────────────── */
+    :root {
+      --bg:          #080e1a;
+      --bg2:         #0d1526;
+      --bg3:         #111d33;
+      --panel:       #0f1c30;
+      --border:      rgba(56,100,180,.18);
+      --border-hi:   rgba(56,100,180,.45);
+      --blue:        #2563eb;
+      --blue-light:  #3b82f6;
+      --cyan:        #22d3ee;
+      --green:       #4ade80;
+      --text:        #e2eaf6;
+      --text-soft:   #8ba3c5;
+      --text-muted:  #4d6a91;
+      --font-disp:   'Syne', sans-serif;
+      --font-body:   'IBM Plex Sans', sans-serif;
+      --font-mono:   'IBM Plex Mono', monospace;
+      --r:           10px;
+      --r-lg:        16px;
+    }
+
+    /* ─────────────────────────────────────────
+       RESET
+    ───────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--font-body);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    a { color: inherit; text-decoration: none; }
+
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: #1e3a6e; border-radius: 99px; }
+
+    /* ─────────────────────────────────────────
+       GRID BACKGROUND
+    ───────────────────────────────────────── */
+    .grid-bg {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background-image:
+        linear-gradient(rgba(37,99,235,.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(37,99,235,.04) 1px, transparent 1px);
+      background-size: 48px 48px;
+    }
+    .grid-bg::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse 80% 60% at 50% 0%,rgba(37,99,235,.09) 0%,transparent 65%);
+    }
+
+    /* ─────────────────────────────────────────
+       NAV
+    ───────────────────────────────────────── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+      height: 60px;
+      background: rgba(8,14,26,.87);
+      backdrop-filter: blur(18px) saturate(160%);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center;
+      padding: 0 2rem;
+      transition: border-color .3s;
+    }
+    nav.scrolled { border-color: var(--border-hi); }
+    .nav-inner {
+      max-width: 1140px; margin: 0 auto; width: 100%;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .nav-brand {
+      font-family: var(--font-mono); font-size: .78rem; font-weight: 500;
+      color: var(--blue-light); letter-spacing: .08em;
+      display: flex; align-items: center; gap: .6rem;
+    }
+    .nav-dot {
+      width: 6px; height: 6px; border-radius: 50%; background: var(--green);
+      box-shadow: 0 0 8px rgba(74,222,128,.6);
+      animation: blink 2.5s ease-in-out infinite;
+    }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+    .nav-links { list-style: none; display: flex; align-items: center; gap: 2.2rem; }
+    .nav-links a {
+      font-family: var(--font-mono); font-size: .75rem; letter-spacing: .06em;
+      color: var(--text-soft); position: relative; transition: color .2s;
+    }
+    .nav-links a::after {
+      content:''; position: absolute; bottom: -3px; left: 0;
+      width: 0; height: 1px; background: var(--cyan); transition: width .25s;
+    }
+    .nav-links a:hover { color: var(--cyan); }
+    .nav-links a:hover::after { width: 100%; }
+
+    .nav-toggle {
+      display: none; flex-direction: column; gap: 4px;
+      background: none; border: none; cursor: pointer; padding: 4px;
+    }
+    .nav-toggle span {
+      display: block; width: 20px; height: 1.5px;
+      background: var(--text-soft); border-radius: 2px;
+      transition: transform .3s, opacity .3s;
+    }
+    .nav-toggle.open span:nth-child(1){ transform: translateY(5.5px) rotate(45deg); }
+    .nav-toggle.open span:nth-child(2){ opacity: 0; }
+    .nav-toggle.open span:nth-child(3){ transform: translateY(-5.5px) rotate(-45deg); }
+
+    /* ─────────────────────────────────────────
+       LAYOUT
+    ───────────────────────────────────────── */
+    .wrap { position: relative; z-index: 1; max-width: 1140px; margin: 0 auto; padding: 0 2rem; }
+    section { padding: 100px 0 80px; }
+
+    .sec-label {
+      font-family: var(--font-mono); font-size: .72rem; letter-spacing: .16em;
+      text-transform: uppercase; color: var(--blue-light); margin-bottom: .75rem;
+      display: flex; align-items: center; gap: .7rem;
+    }
+    .sec-label::before { content: '//'; color: var(--cyan); font-size: .7rem; }
+    .sec-title {
+      font-family: var(--font-disp); font-size: clamp(1.8rem,3.5vw,2.5rem);
+      font-weight: 700; color: var(--text); letter-spacing: -.01em; line-height: 1.15;
+      margin-bottom: .8rem;
+    }
+    .sec-rule {
+      display: block; width: 40px; height: 2px;
+      background: linear-gradient(90deg,var(--blue),var(--cyan));
+      border-radius: 99px; margin-bottom: 1.4rem;
+    }
+    .sec-desc { font-size: .95rem; color: var(--text-soft); max-width: 520px; line-height: 1.75; margin-bottom: 3rem; }
+
+    /* ─────────────────────────────────────────
+       HERO
+    ───────────────────────────────────────── */
+    #hero {
+      min-height: 100vh; padding-top: 60px;
+      display: flex; align-items: center;
+      position: relative; overflow: hidden;
+    }
+    .hero-glow {
+      position: absolute; border-radius: 50%;
+      filter: blur(90px); pointer-events: none;
+    }
+    .hero-glow-1 { width:600px;height:400px; background:rgba(37,99,235,.14); top:10%;right:-150px; }
+    .hero-glow-2 { width:350px;height:350px; background:rgba(34,211,238,.06); bottom:10%;left:-80px; }
+
+    .hero-corner {
+      position: absolute; width:80px; height:80px;
+      border-color: rgba(37,99,235,.22); border-style: solid;
+      pointer-events: none;
+    }
+    .hero-corner.tl { top:80px;left:20px; border-width:1px 0 0 1px; }
+    .hero-corner.tr { top:80px;right:20px; border-width:1px 1px 0 0; }
+    .hero-corner.bl { bottom:40px;left:20px; border-width:0 0 1px 1px; }
+    .hero-corner.br { bottom:40px;right:20px; border-width:0 1px 1px 0; }
+
+    .hero-content { position: relative; z-index: 1; }
+
+    .hero-status {
+      display: inline-flex; align-items: center; gap: .5rem;
+      background: rgba(37,99,235,.12); border: 1px solid rgba(37,99,235,.3);
+      color: var(--blue-light);
+      font-family: var(--font-mono); font-size: .75rem; letter-spacing: .06em;
+      padding: .35rem 1rem; border-radius: 99px; margin-bottom: 2rem;
+    }
+    .status-led {
+      width:6px;height:6px;border-radius:50%;background:var(--green);
+      box-shadow:0 0 8px rgba(74,222,128,.8); animation:blink 2s infinite;
+    }
+
+    .hero-name {
+      font-family: var(--font-disp);
+      font-size: clamp(3rem,8vw,6.5rem);
+      font-weight: 800; line-height: .95; letter-spacing: -.03em;
+      color: var(--text); margin-bottom: .5rem;
+    }
+    .hero-name .accent { color: var(--blue-light); }
+
+    .hero-role {
+      font-family: var(--font-mono); font-size: clamp(.85rem,1.6vw,1rem);
+      color: var(--text-soft); letter-spacing: .04em; margin-bottom: 2rem;
+      display: flex; align-items: center; flex-wrap: wrap; gap: .4rem .2rem;
+    }
+    .sep { color: rgba(56,100,180,.5); }
+
+    .hero-bio {
+      max-width: 600px; font-size: .97rem; color: var(--text-soft);
+      line-height: 1.8; margin-bottom: 2.8rem;
+      border-left: 2px solid var(--blue); padding-left: 1.2rem;
+    }
+
+    .hero-badges { display: flex; flex-wrap: wrap; gap: .65rem; margin-bottom: 2.8rem; }
+    .badge {
+      font-family: var(--font-mono); font-size: .73rem; color: var(--cyan);
+      letter-spacing: .04em; background: rgba(34,211,238,.07);
+      border: 1px solid rgba(34,211,238,.2); padding: .3rem .8rem; border-radius: 4px;
+      transition: background .2s, border-color .2s;
+    }
+    .badge:hover { background:rgba(34,211,238,.14); border-color:rgba(34,211,238,.45); }
+
+    .hero-btns { display: flex; flex-wrap: wrap; gap: 1rem; }
+    .btn {
+      display: inline-flex; align-items: center; gap: .5rem;
+      font-family: var(--font-mono); font-size: .8rem; letter-spacing: .05em;
+      padding: .65rem 1.5rem; border-radius: var(--r); font-weight: 500; cursor: pointer;
+      transition: transform .15s, box-shadow .2s, background .2s;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-fill { background:var(--blue);color:#fff; box-shadow:0 4px 20px rgba(37,99,235,.35); }
+    .btn-fill:hover { background:var(--blue-light); box-shadow:0 6px 28px rgba(37,99,235,.5); }
+    .btn-outline { background:transparent;color:var(--cyan);border:1px solid rgba(34,211,238,.35); }
+    .btn-outline:hover { background:rgba(34,211,238,.07);border-color:var(--cyan); }
+
+    .hero-stats {
+      display: flex; flex-wrap: wrap; gap: 2.5rem;
+      margin-top: 3.5rem; padding-top: 2.5rem;
+      border-top: 1px solid var(--border);
+    }
+    .stat-num {
+      font-family: var(--font-disp); font-size: 2rem; font-weight: 800;
+      color: var(--text); line-height: 1;
+    }
+    .stat-num span { color: var(--cyan); }
+    .stat-label {
+      font-family: var(--font-mono); font-size: .72rem; color: var(--text-muted);
+      letter-spacing: .08em; margin-top: .25rem; text-transform: uppercase;
+    }
+
+    /* ─────────────────────────────────────────
+       ABOUT
+    ───────────────────────────────────────── */
+    #about { background: var(--bg2); }
+    .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: start; }
+    .about-text p { font-size:.95rem;color:var(--text-soft);line-height:1.8;margin-bottom:1.2rem; }
+    .about-text p:last-child { margin-bottom:0; }
+    .about-text strong { color:var(--text);font-weight:500; }
+
+    .about-domains { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
+    .domain-item {
+      background: var(--panel); border: 1px solid var(--border); border-radius: var(--r);
+      padding: 1rem 1.1rem; display: flex; align-items: flex-start; gap: .75rem;
+      transition: border-color .25s, transform .2s;
+    }
+    .domain-item:hover { border-color:var(--border-hi);transform:translateY(-2px); }
+    .domain-icon { font-family:var(--font-mono);font-size:.85rem;color:var(--cyan);flex-shrink:0;margin-top:.1rem; }
+    .domain-name { font-size:.88rem;font-weight:500;color:var(--text);line-height:1.4; }
+
+    /* ─────────────────────────────────────────
+       CONTACT
+    ───────────────────────────────────────── */
+    #contact { background: var(--bg); }
+    .contact-card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: var(--r-lg);
+      padding: 2.5rem 3rem; display: grid; grid-template-columns: 1fr 1fr; gap: 3rem;
+      align-items: center; position: relative; overflow: hidden;
+    }
+    .contact-card::before {
+      content:''; position:absolute;top:0;left:0;right:0;height:2px;
+      background:linear-gradient(90deg,var(--blue),var(--cyan));
+    }
+    .c-name { font-family:var(--font-disp);font-size:1.6rem;font-weight:700;color:var(--text);margin-bottom:.5rem; }
+    .c-row { display:flex;align-items:center;gap:.7rem;font-size:.9rem;color:var(--text-soft);margin-bottom:.6rem; }
+    .c-row svg { color:var(--blue-light);flex-shrink:0; }
+    .c-row a { color:var(--blue-light);transition:color .2s; }
+    .c-row a:hover { color:var(--cyan); }
+
+    .c-links { display:flex;flex-direction:column;gap:.9rem; }
+    .c-link {
+      display:flex;align-items:center;gap:.75rem;padding:.85rem 1.3rem;
+      background:rgba(37,99,235,.08);border:1px solid rgba(37,99,235,.2);
+      border-radius:var(--r);color:var(--text);font-size:.9rem;font-weight:500;
+      transition:background .2s,border-color .2s,transform .15s;
+    }
+    .c-link:hover { background:rgba(37,99,235,.16);border-color:var(--blue);transform:translateX(4px); }
+    .c-link svg { color:var(--blue-light); }
+    .c-link-arrow { margin-left:auto;opacity:.4; }
+
+    /* ─────────────────────────────────────────
+       SKILLS
+    ───────────────────────────────────────── */
+    #skills { background: var(--bg2); }
+    .skills-outer { display:grid;grid-template-columns:1fr 1fr;gap:2rem; }
+    .skills-block {
+      background:var(--panel);border:1px solid var(--border);
+      border-radius:var(--r-lg);padding:2rem;
+    }
+    .skills-block-title {
+      font-family:var(--font-mono);font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;
+      color:var(--cyan);margin-bottom:1.6rem;display:flex;align-items:center;gap:.5rem;
+    }
+    .skills-block-title::after { content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--border-hi),transparent); }
+    .skill-group { margin-bottom:1.5rem; }
+    .skill-group:last-child { margin-bottom:0; }
+    .skill-group-name {
+      font-family:var(--font-mono);font-size:.72rem;color:var(--text-muted);
+      letter-spacing:.1em;text-transform:uppercase;margin-bottom:.6rem;
+    }
+    .skill-tags { display:flex;flex-wrap:wrap;gap:.45rem; }
+    .skill-tag {
+      font-size:.83rem;font-weight:500;padding:.28rem .8rem;border-radius:5px;
+      border:1px solid var(--border);color:var(--text-soft);background:var(--bg3);
+      transition:border-color .2s,color .2s,background .2s;
+    }
+    .skill-tag:hover { border-color:var(--border-hi);color:var(--text);background:var(--bg2); }
+
+    .prof-skills { display:flex;flex-direction:column;gap:.6rem; }
+    .prof-item {
+      display:flex;align-items:center;gap:.75rem;padding:.7rem .9rem;
+      background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);
+      font-size:.9rem;color:var(--text-soft);
+      transition:border-color .2s,color .2s,transform .2s;
+    }
+    .prof-item::before { content:'▸';color:var(--blue-light);font-size:.8rem;flex-shrink:0; }
+    .prof-item:hover { border-color:var(--border-hi);color:var(--text);transform:translateX(4px); }
+
+    /* ─────────────────────────────────────────
+       PROJECTS
+    ───────────────────────────────────────── */
+    #projects { background: var(--bg); }
+    .projects-grid { display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:1.4rem; }
+
+    .proj-card {
+      background:var(--panel);border:1px solid var(--border);border-radius:var(--r-lg);
+      padding:1.8rem;display:flex;flex-direction:column;
+      position:relative;overflow:hidden;
+      transition:border-color .25s,transform .25s,box-shadow .25s;
+    }
+    .proj-card::before {
+      content:'';position:absolute;top:0;left:0;right:0;height:2px;
+      background:linear-gradient(90deg,var(--blue),var(--cyan));
+      opacity:0;transition:opacity .3s;
+    }
+    .proj-card:hover {
+      border-color:var(--border-hi);transform:translateY(-5px);
+      box-shadow:0 16px 40px rgba(0,0,0,.4),0 0 0 1px rgba(37,99,235,.15);
+    }
+    .proj-card:hover::before { opacity:1; }
+
+    .proj-num { font-family:var(--font-mono);font-size:.72rem;color:var(--text-muted);margin-bottom:1rem;letter-spacing:.1em; }
+    .proj-icon {
+      width:44px;height:44px;background:rgba(37,99,235,.12);border:1px solid rgba(37,99,235,.2);
+      border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:1.1rem;
+      transition:background .25s,border-color .25s;
+    }
+    .proj-card:hover .proj-icon { background:rgba(37,99,235,.2);border-color:rgba(37,99,235,.4); }
+    .proj-icon svg { color:var(--blue-light); }
+    .proj-title { font-family:var(--font-disp);font-size:1.1rem;font-weight:700;color:var(--text);margin-bottom:.6rem;line-height:1.3; }
+    .proj-desc { font-size:.88rem;color:var(--text-soft);line-height:1.7;flex:1;margin-bottom:1.5rem; }
+    .proj-footer { display:flex;align-items:center;justify-content:space-between;padding-top:1.1rem;border-top:1px solid var(--border); }
+    .proj-gh {
+      display:inline-flex;align-items:center;gap:.5rem;
+      font-family:var(--font-mono);font-size:.75rem;color:var(--text-soft);letter-spacing:.04em;
+      padding:.38rem .9rem;border-radius:6px;border:1px solid var(--border);
+      transition:color .2s,border-color .2s,background .2s;
+    }
+    .proj-gh:hover { color:var(--cyan);border-color:rgba(34,211,238,.4);background:rgba(34,211,238,.05); }
+
+    /* ─────────────────────────────────────────
+       FOOTER
+    ───────────────────────────────────────── */
+    footer {
+      background:var(--bg2);border-top:1px solid var(--border);padding:2.5rem 0;
+    }
+    .foot-inner {
+      max-width:1140px;margin:0 auto;padding:0 2rem;
+      display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;
+    }
+    .foot-left { font-family:var(--font-mono);font-size:.78rem;color:var(--text-muted);letter-spacing:.06em; }
+    .foot-left strong { color:var(--text-soft); }
+    .foot-links { display:flex;gap:1rem; }
+    .foot-icon {
+      width:34px;height:34px;background:var(--bg3);border:1px solid var(--border);
+      border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--text-muted);
+      transition:color .2s,border-color .2s,background .2s;
+    }
+    .foot-icon:hover { color:var(--cyan);border-color:rgba(34,211,238,.35);background:rgba(34,211,238,.05); }
+
+    /* ─────────────────────────────────────────
+       SCROLL ANIMATIONS
+    ───────────────────────────────────────── */
+    .reveal { opacity:0;transform:translateY(28px);transition:opacity .6s ease,transform .6s ease; }
+    .reveal.visible { opacity:1;transform:translateY(0); }
+    .d1{transition-delay:.1s} .d2{transition-delay:.18s} .d3{transition-delay:.26s}
+    .d4{transition-delay:.34s} .d5{transition-delay:.42s}
+
+    /* ─────────────────────────────────────────
+       RESPONSIVE
+    ───────────────────────────────────────── */
+    @media(max-width:860px){
+      .about-grid,.skills-outer,.contact-card{grid-template-columns:1fr;}
+      .contact-card{padding:2rem;}
+      .about-domains{grid-template-columns:1fr 1fr;}
+    }
+    @media(max-width:640px){
+      .nav-links{
+        display:none;flex-direction:column;
+        position:absolute;top:60px;left:0;right:0;
+        background:rgba(8,14,26,.97);border-bottom:1px solid var(--border);padding:.8rem 0;
+      }
+      .nav-links.open{display:flex;}
+      .nav-links a{padding:.65rem 2rem;display:block;}
+      .nav-toggle{display:flex;}
+      .hero-name{font-size:3rem;}
+      .about-domains{grid-template-columns:1fr;}
+      .wrap{padding:0 1.2rem;}
+      section{padding:72px 0 60px;}
+      .hero-corner{display:none;}
+    }
+  </style>
+</head>
+<body>
+<div class="grid-bg"></div>
+
+<!-- ══ NAVBAR ══════════════════════════════════ -->
+<nav id="navbar">
+  <div class="nav-inner">
+    <div class="nav-brand">
+      <div class="nav-dot"></div>
+      GP // AI_ARCH
+    </div>
+    <button class="nav-toggle" id="navToggle" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#hero">HOME</a></li>
+      <li><a href="#about">ABOUT</a></li>
+      <li><a href="#contact">CONTACT</a></li>
+      <li><a href="#skills">SKILLS</a></li>
+      <li><a href="#projects">PROJECTS</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- ══ HERO ════════════════════════════════════ -->
+<section id="hero">
+  <div class="hero-glow hero-glow-1"></div>
+  <div class="hero-glow hero-glow-2"></div>
+  <div class="hero-corner tl"></div>
+  <div class="hero-corner tr"></div>
+  <div class="hero-corner bl"></div>
+  <div class="hero-corner br"></div>
+  <div class="wrap">
+    <div class="hero-content">
+      <div class="hero-status">
+        <div class="status-led"></div>
+        OPEN TO COLLABORATION
+      </div>
+      <h1 class="hero-name">GAUTAM<br><span class="accent">PATEL</span></h1>
+      <div class="hero-role">
+        <span>AI Architect</span>
+        <span class="sep">&nbsp;//&nbsp;</span>
+        <span>Computer Vision Engineer</span>
+        <span class="sep">&nbsp;//&nbsp;</span>
+        <span>IVA-SDK Developer</span>
+      </div>
+      <p class="hero-bio">
+        AI Architect with 8+ years of experience designing computer vision systems,
+        industrial inspection platforms, and intelligent video analytics solutions.
+        Specialized in image processing, deep learning integration, and high-performance
+        vision systems deployed in real-world environments.
+      </p>
+      <div class="hero-badges">
+        <span class="badge">Computer Vision</span>
+        <span class="badge">Image Processing</span>
+        <span class="badge">Deep Learning</span>
+        <span class="badge">IVA Systems</span>
+        <span class="badge">Industrial Vision</span>
+        <span class="badge">AI Architecture</span>
+      </div>
+      <div class="hero-btns">
+        <a href="#projects" class="btn btn-fill">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+          View Projects
+        </a>
+        <a href="#contact" class="btn btn-outline">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.25 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.14 1.1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.16 8.87a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 21 16.92z"/></svg>
+          Get In Touch
+        </a>
+      </div>
+      <div class="hero-stats">
+        <div>
+          <div class="stat-num">8<span>+</span></div>
+          <div class="stat-label">Years Experience</div>
+        </div>
+        <div>
+          <div class="stat-num">5<span>+</span></div>
+          <div class="stat-label">AI Systems Built</div>
+        </div>
+        <div>
+          <div class="stat-num">4</div>
+          <div class="stat-label">Industry Domains</div>
+        </div>
+        <div>
+          <div class="stat-num">8<span>+</span></div>
+          <div class="stat-label">Engineers Led</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ ABOUT ════════════════════════════════════ -->
+<section id="about">
+  <div class="wrap">
+    <p class="sec-label reveal">About Me</p>
+    <span class="sec-rule reveal"></span>
+    <h2 class="sec-title reveal">Designing AI Systems<br>That Operate in the Real World</h2>
+    <div class="about-grid">
+      <div class="about-text reveal">
+        <p>With over <strong>8 years of focused work</strong> in Computer Vision and Image Processing, I specialise in turning complex AI research into production-grade systems that run reliably in demanding industrial and commercial environments.</p>
+        <p>I have led the design and delivery of <strong>industrial AI inspection systems</strong> used in pharmaceutical manufacturing — detecting defects in tablets, capsules, and packaging at high throughput with sub-millimeter precision.</p>
+        <p>As a technical lead, I have <strong>managed and mentored engineering teams</strong>, driving architecture decisions across the full computer vision stack — from sensor integration and image acquisition to deep learning model deployment.</p>
+        <p>My current focus is <strong>Intelligent Video Analytics (IVA)</strong> — building scalable SDK architectures that power real-time analytics for camera security and smart surveillance systems.</p>
+      </div>
+      <div>
+        <p class="sec-label reveal" style="margin-bottom:1rem;">Work Domains</p>
+        <div class="about-domains">
+          <div class="domain-item reveal d1">
+            <div class="domain-icon">[01]</div>
+            <div class="domain-name">Intelligent Video Analytics (IVA)</div>
+          </div>
+          <div class="domain-item reveal d2">
+            <div class="domain-icon">[02]</div>
+            <div class="domain-name">Pharmaceutical Inspection Systems</div>
+          </div>
+          <div class="domain-item reveal d3">
+            <div class="domain-icon">[03]</div>
+            <div class="domain-name">Retail Computer Vision</div>
+          </div>
+          <div class="domain-item reveal d4">
+            <div class="domain-icon">[04]</div>
+            <div class="domain-name">Medical Imaging</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ CONTACT ══════════════════════════════════ -->
+<section id="contact">
+  <div class="wrap">
+    <p class="sec-label reveal">Contact</p>
+    <span class="sec-rule reveal"></span>
+    <h2 class="sec-title reveal">Let's Build Something</h2>
+    <p class="sec-desc reveal">Open to consulting, collaborations, and senior engineering roles in AI and computer vision.</p>
+    <div class="contact-card reveal">
+      <div>
+        <div class="c-name">GAUTAM PATEL</div>
+        <div class="c-row" style="margin-bottom:1.2rem;">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+          <span style="font-family:var(--font-mono);font-size:.75rem;color:var(--cyan);letter-spacing:.06em;">AI ARCHITECT</span>
+        </div>
+        <div class="c-row">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.25 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.14 1.1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.16 8.87a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 21 16.92z"/></svg>
+          +91 9904364878
+        </div>
+        <div class="c-row">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+          <a href="mailto:gautam.ptl@zohomail.in">gautam.ptl@zohomail.in</a>
+        </div>
+        <div class="c-row">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+          <a href="mailto:gautamp1121@gmail.com">gautamp1121@gmail.com</a>
+        </div>
+      </div>
+      <div class="c-links">
+        <a href="https://github.com/gautam.ptl" target="_blank" rel="noopener" class="c-link">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.2c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
+          GitHub Profile
+          <svg class="c-link-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" x2="21" y1="14" y2="3"/></svg>
+        </a>
+        <a href="mailto:gautam.ptl@zohomail.in" class="c-link">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+          Email (Zoho)
+          <svg class="c-link-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
+        <a href="mailto:gautamp1121@gmail.com" class="c-link">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+          Email (Gmail)
+          <svg class="c-link-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ SKILLS ═══════════════════════════════════ -->
+<section id="skills">
+  <div class="wrap">
+    <p class="sec-label reveal">Skill Set</p>
+    <span class="sec-rule reveal"></span>
+    <h2 class="sec-title reveal">Technical & Professional Skills</h2>
+    <p class="sec-desc reveal">A precise stack tuned for AI systems engineering — from low-level C++ pipelines to high-level AI architecture.</p>
+    <div class="skills-outer">
+      <div class="skills-block reveal">
+        <div class="skills-block-title">Technical Skills</div>
+        <div class="skill-group">
+          <div class="skill-group-name">Programming</div>
+          <div class="skill-tags">
+            <span class="skill-tag">C</span>
+            <span class="skill-tag">C++</span>
+            <span class="skill-tag">Python</span>
+          </div>
+        </div>
+        <div class="skill-group">
+          <div class="skill-group-name">Computer Vision</div>
+          <div class="skill-tags">
+            <span class="skill-tag">Image Processing</span>
+            <span class="skill-tag">Computer Vision</span>
+            <span class="skill-tag">Deep Learning</span>
+            <span class="skill-tag">Object Detection</span>
+            <span class="skill-tag">Image Segmentation</span>
+          </div>
+        </div>
+        <div class="skill-group">
+          <div class="skill-group-name">Systems</div>
+          <div class="skill-tags">
+            <span class="skill-tag">Industrial Machine Vision</span>
+            <span class="skill-tag">Barcode / DataMatrix</span>
+            <span class="skill-tag">OCR</span>
+            <span class="skill-tag">Intelligent Video Analytics</span>
+          </div>
+        </div>
+        <div class="skill-group">
+          <div class="skill-group-name">Tools</div>
+          <div class="skill-tags">
+            <span class="skill-tag">Git</span>
+            <span class="skill-tag">SVN</span>
+            <span class="skill-tag">CMake</span>
+            <span class="skill-tag">VS Code</span>
+          </div>
+        </div>
+        <div class="skill-group">
+          <div class="skill-group-name">Platforms</div>
+          <div class="skill-tags">
+            <span class="skill-tag">Linux</span>
+            <span class="skill-tag">Windows</span>
+          </div>
+        </div>
+      </div>
+      <div class="skills-block reveal d2">
+        <div class="skills-block-title">Professional Skills</div>
+        <div class="prof-skills">
+          <div class="prof-item">Technical Leadership</div>
+          <div class="prof-item">AI System Architecture</div>
+          <div class="prof-item">Algorithm Development</div>
+          <div class="prof-item">Industrial Automation Solutions</div>
+          <div class="prof-item">Cross-Team Collaboration</div>
+          <div class="prof-item">Client Communication</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ PROJECTS ═════════════════════════════════ -->
+<section id="projects">
+  <div class="wrap">
+    <p class="sec-label reveal">Portfolio</p>
+    <span class="sec-rule reveal"></span>
+    <h2 class="sec-title reveal">Projects & AI Systems</h2>
+    <p class="sec-desc reveal">Real-world AI systems spanning surveillance, industrial inspection, retail, and medical imaging.</p>
+    <div class="projects-grid">
+
+      <div class="proj-card reveal">
+        <div class="proj-num">PROJECT_01</div>
+        <div class="proj-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+        </div>
+        <div class="proj-title">IVA-SDK Intelligent Video Analytics</div>
+        <p class="proj-desc">AI pipeline for real-time video analytics used in camera security systems. Modular SDK architecture supporting object detection, behavioral event monitoring, and scalable multi-camera deployment.</p>
+        <div class="proj-footer">
+          <a href="https://github.com/gautam.ptl" target="_blank" rel="noopener" class="proj-gh">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.2c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
+            View Repo
+          </a>
+        </div>
+      </div>
+
+      <div class="proj-card reveal d1">
+        <div class="proj-num">PROJECT_02</div>
+        <div class="proj-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2v-4M9 21H5a2 2 0 0 1-2-2v-4m0 0h18"/></svg>
+        </div>
+        <div class="proj-title">Pharma Product Inspection System</div>
+        <p class="proj-desc">Computer vision algorithms detecting defects in tablets and capsules on high-speed production lines. Surface analysis with sub-millimeter precision integrated into pharmaceutical manufacturing automation.</p>
+        <div class="proj-footer">
+          <a href="https://github.com/gautam.ptl" target="_blank" rel="noopener" class="proj-gh">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.2c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
+            View Repo
+          </a>
+        </div>
+      </div>
+
+      <div class="proj-card reveal d2">
+        <div class="proj-num">PROJECT_03</div>
+        <div class="proj-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg>
+        </div>
+        <div class="proj-title">Barcode / DataMatrix Recognition</div>
+        <p class="proj-desc">High-speed decoding system used in pharmaceutical packaging verification. Supports 1D barcodes, 2D DataMatrix, and QR codes with robust handling for damaged or partially obscured codes.</p>
+        <div class="proj-footer">
+          <a href="https://github.com/gautam.ptl" target="_blank" rel="noopener" class="proj-gh">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.2c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
+            View Repo
+          </a>
+        </div>
+      </div>
+
+      <div class="proj-card reveal d3">
+        <div class="proj-num">PROJECT_04</div>
+        <div class="proj-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" x2="21" y1="6" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        </div>
+        <div class="proj-title">Retail Smart Vision System</div>
+        <p class="proj-desc">Computer vision solution detecting checkout items and shelf inventory. Enables automated checkout, out-of-stock alerts, and store occupancy analytics using existing camera infrastructure.</p>
+        <div class="proj-footer">
+          <a href="https://github.com/gautam.ptl" target="_blank" rel="noopener" class="proj-gh">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.2c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
+            View Repo
+          </a>
+        </div>
+      </div>
+
+      <div class="proj-card reveal d4">
+        <div class="proj-num">PROJECT_05</div>
+        <div class="proj-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+        </div>
+        <div class="proj-title">Brain MRI Tumor Detection</div>
+        <p class="proj-desc">Medical image processing pipeline identifying tumor regions in brain MRI scans. Combines deep learning segmentation and anomaly detection to assist clinical diagnosis workflows.</p>
+        <div class="proj-footer">
+          <a href="https://github.com/gautam.ptl" target="_blank" rel="noopener" class="proj-gh">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.2c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
+            View Repo
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ══ FOOTER ════════════════════════════════════ -->
+<footer>
+  <div class="foot-inner">
+    <div class="foot-left">
+      <div style="margin-bottom:.3rem;"><strong>© GAUTAM PATEL</strong> &nbsp;|&nbsp; AI Architect</div>
+      <div style="font-size:.72rem;">Built for GitHub Pages &nbsp;·&nbsp; HTML · CSS · JS</div>
+    </div>
+    <div class="foot-links">
+      <a href="https://github.com/gautam.ptl" target="_blank" rel="noopener" class="foot-icon" title="GitHub">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.2c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
+      </a>
+      <a href="mailto:gautam.ptl@zohomail.in" class="foot-icon" title="Email">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+      </a>
+    </div>
+  </div>
+</footer>
+
+<!-- ══ JS ════════════════════════════════════════ -->
+<script>
+  // Nav scroll highlight
+  const nav = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    nav.classList.toggle('scrolled', window.scrollY > 12);
+  }, { passive: true });
+
+  // Mobile menu
+  const toggle = document.getElementById('navToggle');
+  const links  = document.getElementById('navLinks');
+  toggle.addEventListener('click', () => {
+    toggle.classList.toggle('open');
+    links.classList.toggle('open');
+  });
+  links.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+    toggle.classList.remove('open');
+    links.classList.remove('open');
+  }));
+
+  // Scroll reveal via IntersectionObserver
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); }
+    });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+</script>
+</body>
+</html>
